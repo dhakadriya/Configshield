@@ -1,0 +1,5 @@
+root:x:0:
+sudo:x:27:kali
+wheel:x:10:
+adm:x:4:kali,syslog
+users:x:100:backupadmin

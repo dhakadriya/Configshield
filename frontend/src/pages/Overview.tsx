@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContaine
 import { api, type Summary } from "../api";
 import { go, PageHeader } from "../App";
 import { Card, Empty, ErrorBox, fmtDate, riskColor, SEV, SeverityBadge, Spinner } from "../components/ui";
+import { useThemeTokens } from "../theme";
 
 function Kpi({ icon, label, value, sub, tone = "text-slate-900" }: { icon: React.ReactNode; label: string; value: React.ReactNode; sub?: string; tone?: string }) {
   return (
@@ -15,12 +16,11 @@ function Kpi({ icon, label, value, sub, tone = "text-slate-900" }: { icon: React
   );
 }
 
-const axis = { fontSize: 12, fill: "#B9AA96" };
-const GRID = "#3A322B";
-
 export default function Overview() {
   const [data, setData] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const tk = useThemeTokens();
+  const axis = { fontSize: 12, fill: tk.chartAxis };
   useEffect(() => { api.summary().then(setData).catch((e) => setError(e.message)); }, []);
 
   if (error) return <ErrorBox error={error} />;
@@ -55,10 +55,10 @@ export default function Overview() {
           <div className="h-56">
             <ResponsiveContainer>
               <BarChart data={sevData} margin={{ left: -20 }}>
-                <CartesianGrid vertical={false} stroke={GRID} />
+                <CartesianGrid vertical={false} stroke={tk.chartGrid} />
                 <XAxis dataKey="name" tick={axis} tickLine={false} axisLine={false} />
                 <YAxis allowDecimals={false} tick={axis} tickLine={false} axisLine={false} />
-                <Tooltip cursor={{ fill: "#332C25" }} contentStyle={{ background: "#2B2520", border: "1px solid #42372E", borderRadius: 10, color: "#E9DDC9" }} labelStyle={{ color: "#B9AA96" }} itemStyle={{ color: "#E9DDC9" }} />
+                <Tooltip cursor={{ fill: tk.chartCursor }} contentStyle={{ background: tk.tooltipBg, border: `1px solid ${tk.tooltipBorder}`, borderRadius: 10, color: tk.tooltipText }} labelStyle={{ color: tk.tooltipLabel }} itemStyle={{ color: tk.tooltipText }} />
                 <Bar dataKey="value" name="Findings" radius={[6, 6, 0, 0]} animationDuration={900}>{sevData.map((d) => <Cell key={d.name} fill={d.fill} />)}</Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -69,12 +69,12 @@ export default function Overview() {
             {data.trend.length < 2 ? <p className="py-20 text-center text-sm text-slate-500">Run more scans to see a trend.</p> : (
               <ResponsiveContainer>
                 <LineChart data={data.trend} margin={{ left: -20, right: 10 }}>
-                  <CartesianGrid vertical={false} stroke={GRID} />
+                  <CartesianGrid vertical={false} stroke={tk.chartGrid} />
                   <XAxis dataKey="scan_id" tickFormatter={(v) => `#${v}`} tick={axis} tickLine={false} axisLine={false} />
                   <YAxis domain={[0, 100]} unit="%" tick={axis} tickLine={false} axisLine={false} />
-                  <Tooltip labelFormatter={(v, p) => `Scan #${v} · ${p?.[0]?.payload?.asset ?? ""}`} contentStyle={{ background: "#2B2520", border: "1px solid #42372E", borderRadius: 10, color: "#E9DDC9" }} labelStyle={{ color: "#B9AA96" }} itemStyle={{ color: "#E9DDC9" }} />
-                  <Line type="linear" dataKey="posture" name="Passed %" stroke="#C3A078" strokeWidth={2.5} dot={{ r: 3, fill: "#C3A078" }} animationDuration={1000} />
-                  <Line type="linear" dataKey="risk" name="Highest risk" stroke="#C46A38" strokeWidth={2} dot={false} animationDuration={1000} />
+                  <Tooltip labelFormatter={(v, p) => `Scan #${v} · ${p?.[0]?.payload?.asset ?? ""}`} contentStyle={{ background: tk.tooltipBg, border: `1px solid ${tk.tooltipBorder}`, borderRadius: 10, color: tk.tooltipText }} labelStyle={{ color: tk.tooltipLabel }} itemStyle={{ color: tk.tooltipText }} />
+                  <Line type="linear" dataKey="posture" name="Passed %" stroke={tk.linePosture} strokeWidth={2.5} dot={{ r: 3, fill: tk.linePosture }} animationDuration={1000} />
+                  <Line type="linear" dataKey="risk" name="Highest risk" stroke={tk.lineRisk} strokeWidth={2} dot={false} animationDuration={1000} />
                 </LineChart>
               </ResponsiveContainer>
             )}

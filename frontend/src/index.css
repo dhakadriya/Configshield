@@ -2,155 +2,352 @@
 @import "tailwindcss";
 
 /* ============================================================
-   ConfigShield design system — dark cinematic, warm bronze
-   Strategy: the pages use Tailwind's semantic scales
-   (white / slate / brand / status colors), so we redefine
-   those tokens to the earth-tone palette. Every screen
-   reskins without touching page logic.
+   ConfigShield design system — dual theme
+   ─────────────────────────────────────────────────────────────
+   Strategy: Tailwind v4 @theme registers the token *names*.
+   The actual hex values live in CSS custom properties on
+   :root / [data-theme="dark|light"]. Tailwind reads the
+   @theme block at build time, but CSS vars are resolved at
+   runtime, so switching data-theme on <html> instantly
+   updates every surface without touching any component.
    ============================================================ */
 
 @theme {
-  /* Typography */
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Typography — same in both themes */
+  --font-sans:    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Fraunces", "Georgia", "Inter", ui-serif, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-mono:    "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /* Core surfaces ------------------------------------------------ */
-  --color-white: #2B2520;            /* cards & panels (Warm Graphite) */
-  --color-black: #171614;            /* page background (Deep Charcoal) */
+  /* ---- Surfaces ---- */
+  --color-white: var(--cs-surface-card);
+  --color-black: var(--cs-surface-bg);
 
-  /* Neutral scale (was slate) — beige on espresso */
-  --color-slate-50:  #1E1A16;        /* hover surfaces */
-  --color-slate-100: #332C25;        /* subtle fills, dividers */
-  --color-slate-200: #42372E;        /* soft border */
-  --color-slate-300: #5A4C3F;        /* stronger border / ring */
-  --color-slate-400: #8A7B66;        /* tertiary text */
-  --color-slate-500: #B9AA96;        /* secondary text (Muted Sand) */
-  --color-slate-600: #C7B9A6;
-  --color-slate-700: #D8CCB9;
-  --color-slate-800: #E3D7C3;
-  --color-slate-900: #E9DDC9;        /* primary text (Warm Beige) */
-  --color-slate-950: #F2EADC;
+  /* ---- Neutral scale (slate-*) ---- */
+  --color-slate-50:  var(--cs-neutral-50);
+  --color-slate-100: var(--cs-neutral-100);
+  --color-slate-200: var(--cs-neutral-200);
+  --color-slate-300: var(--cs-neutral-300);
+  --color-slate-400: var(--cs-neutral-400);
+  --color-slate-500: var(--cs-neutral-500);
+  --color-slate-600: var(--cs-neutral-600);
+  --color-slate-700: var(--cs-neutral-700);
+  --color-slate-800: var(--cs-neutral-800);
+  --color-slate-900: var(--cs-neutral-900);
+  --color-slate-950: var(--cs-neutral-950);
 
-  /* Brand (was blue) — bronze & soft gold */
-  --color-brand-50:  #2E271F;
-  --color-brand-100: #3B3024;
-  --color-brand-200: #4C3D2C;
-  --color-brand-300: #6E5540;
-  --color-brand-400: #8F6C45;
-  --color-brand-500: #A9825A;        /* Bronze */
-  --color-brand-600: #C3A078;        /* Soft Gold — primary action */
-  --color-brand-700: #D2B48C;
-  --color-brand-800: #E3CDAF;
-  --color-brand-900: #F0E3CC;
+  /* ---- Brand (bronze / amber) ---- */
+  --color-brand-50:  var(--cs-brand-50);
+  --color-brand-100: var(--cs-brand-100);
+  --color-brand-200: var(--cs-brand-200);
+  --color-brand-300: var(--cs-brand-300);
+  --color-brand-400: var(--cs-brand-400);
+  --color-brand-500: var(--cs-brand-500);
+  --color-brand-600: var(--cs-brand-600);
+  --color-brand-700: var(--cs-brand-700);
+  --color-brand-800: var(--cs-brand-800);
+  --color-brand-900: var(--cs-brand-900);
 
-  /* Muted security states --------------------------------------- */
-  /* PASS / verified (muted green) */
-  --color-emerald-50:  #20291F;
-  --color-emerald-100: #27382B;
-  --color-emerald-200: #31452F;
-  --color-emerald-500: #4E8A63;
-  --color-emerald-600: #5C9A70;
-  --color-emerald-700: #8FBC9F;
-  --color-emerald-800: #A6CBB0;
-  --color-emerald-900: #C4DCC9;
+  /* ---- Security state: PASS / verified (emerald) ---- */
+  --color-emerald-50:  var(--cs-pass-50);
+  --color-emerald-100: var(--cs-pass-100);
+  --color-emerald-200: var(--cs-pass-200);
+  --color-emerald-500: var(--cs-pass-500);
+  --color-emerald-600: var(--cs-pass-600);
+  --color-emerald-700: var(--cs-pass-700);
+  --color-emerald-800: var(--cs-pass-800);
+  --color-emerald-900: var(--cs-pass-900);
 
-  /* FAIL / open (muted red) */
-  --color-red-50:  #32211E;
-  --color-red-100: #3A2422;
-  --color-red-200: #4A2C29;
-  --color-red-300: #6E4340;
-  --color-red-400: #A9645F;
-  --color-red-500: #C4574F;
-  --color-red-600: #CE6A62;
-  --color-red-700: #E08580;
-  --color-red-800: #E5A9A5;
-  --color-red-900: #F0C0BC;
+  /* ---- FAIL / open (red) ---- */
+  --color-red-50:  var(--cs-fail-50);
+  --color-red-100: var(--cs-fail-100);
+  --color-red-200: var(--cs-fail-200);
+  --color-red-300: var(--cs-fail-300);
+  --color-red-400: var(--cs-fail-400);
+  --color-red-500: var(--cs-fail-500);
+  --color-red-600: var(--cs-fail-600);
+  --color-red-700: var(--cs-fail-700);
+  --color-red-800: var(--cs-fail-800);
+  --color-red-900: var(--cs-fail-900);
 
-  /* CRITICAL / worsened (deeper red) */
-  --color-orange-100: #40251E;
-  --color-orange-200: #53301F;
-  --color-orange-400: #B4633C;
-  --color-orange-500: #C46A38;
-  --color-orange-600: #D4865C;
-  --color-orange-700: #E0A183;
+  /* ---- CRITICAL / worsened (orange) ---- */
+  --color-orange-100: var(--cs-crit-100);
+  --color-orange-200: var(--cs-crit-200);
+  --color-orange-400: var(--cs-crit-400);
+  --color-orange-500: var(--cs-crit-500);
+  --color-orange-600: var(--cs-crit-600);
+  --color-orange-700: var(--cs-crit-700);
 
-  /* WARNING (soft amber) */
-  --color-amber-50:  #33291C;
-  --color-amber-100: #3E3222;
-  --color-amber-200: #4E3F2A;
-  --color-amber-400: #C8A256;
-  --color-amber-500: #D4AF5E;
-  --color-amber-600: #DDB970;
-  --color-amber-700: #E5C88F;
-  --color-amber-800: #EED9A8;
-  --color-amber-900: #F4E6C2;
+  /* ---- WARNING (amber) ---- */
+  --color-amber-50:  var(--cs-warn-50);
+  --color-amber-100: var(--cs-warn-100);
+  --color-amber-200: var(--cs-warn-200);
+  --color-amber-400: var(--cs-warn-400);
+  --color-amber-500: var(--cs-warn-500);
+  --color-amber-600: var(--cs-warn-600);
+  --color-amber-700: var(--cs-warn-700);
+  --color-amber-800: var(--cs-warn-800);
+  --color-amber-900: var(--cs-warn-900);
 
-  /* UNABLE_TO_ASSESS / N/A (neutral grey) */
-  --color-sky-50:  #262624;
-  --color-sky-100: #2E2E2B;
-  --color-sky-200: #3A3A36;
-  --color-sky-400: #82827C;
-  --color-sky-500: #94948D;
-  --color-sky-700: #B7B6AE;
-  --color-sky-800: #C6C5BD;
-  --color-sky-900: #D4D3CC;
+  /* ---- UNABLE / N/A (sky / neutral grey) ---- */
+  --color-sky-50:  var(--cs-unable-50);
+  --color-sky-100: var(--cs-unable-100);
+  --color-sky-200: var(--cs-unable-200);
+  --color-sky-400: var(--cs-unable-400);
+  --color-sky-500: var(--cs-unable-500);
+  --color-sky-700: var(--cs-unable-700);
+  --color-sky-800: var(--cs-unable-800);
+  --color-sky-900: var(--cs-unable-900);
 
-  /* Accepted risk (muted plum) */
-  --color-purple-50:  #2C2429;
-  --color-purple-100: #372D33;
-  --color-purple-200: #453841;
-  --color-purple-500: #8A6E7E;
-  --color-purple-700: #B397A6;
+  /* ---- Accepted risk (purple) ---- */
+  --color-purple-50:  var(--cs-risk-50);
+  --color-purple-100: var(--cs-risk-100);
+  --color-purple-200: var(--cs-risk-200);
+  --color-purple-500: var(--cs-risk-500);
+  --color-purple-700: var(--cs-risk-700);
 
-  /* Info (warm neutral, was cyan) */
-  --color-cyan-50:  #2C2A24;
-  --color-cyan-100: #36332B;
-  --color-cyan-500: #A9825A;
-  --color-cyan-900: #E3D7C3;
-  --color-cyan-800: #D8CCB9;
-  --color-cyan-400: #C3A078;
-
-  /* Shadows & radii */
-  --radius-xl: 0.875rem;
-  --radius-2xl: 1.125rem;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
-  --shadow-xl: 0 12px 32px rgb(0 0 0 / 0.5);
-  --shadow-2xl: 0 20px 60px rgb(0 0 0 / 0.6);
+  /* ---- Info / secondary accent (cyan) ---- */
+  --color-cyan-50:  var(--cs-info-50);
+  --color-cyan-100: var(--cs-info-100);
+  --color-cyan-400: var(--cs-info-400);
+  --color-cyan-500: var(--cs-info-500);
+  --color-cyan-800: var(--cs-info-800);
+  --color-cyan-900: var(--cs-info-900);
 }
 
-/* ---------------------------------------------------------------- base */
+/* ================================================================
+   DARK THEME (default)
+   Applied when data-theme="dark" (or on :root before JS loads)
+   ================================================================ */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
 
-html { color-scheme: dark; }
+  /* Surfaces */
+  --cs-surface-bg:    #171614;   /* page background */
+  --cs-surface-nav:   #211C18;   /* sidebar / nav */
+  --cs-surface-card:  #2B2520;   /* cards & panels */
+  --cs-surface-sec:   #49382D;   /* secondary surfaces */
+
+  /* Neutral scale */
+  --cs-neutral-50:  #1E1A16;
+  --cs-neutral-100: #332C25;
+  --cs-neutral-200: #42372E;
+  --cs-neutral-300: #5A4C3F;
+  --cs-neutral-400: #8A7B66;
+  --cs-neutral-500: #B9AA96;
+  --cs-neutral-600: #C7B9A6;
+  --cs-neutral-700: #D8CCB9;
+  --cs-neutral-800: #E3D7C3;
+  --cs-neutral-900: #E9DDC9;
+  --cs-neutral-950: #F2EADC;
+
+  /* Brand — bronze */
+  --cs-brand-50:  #2E271F;
+  --cs-brand-100: #3B3024;
+  --cs-brand-200: #4C3D2C;
+  --cs-brand-300: #6E5540;
+  --cs-brand-400: #8F6C45;
+  --cs-brand-500: #A9825A;
+  --cs-brand-600: #C3A078;
+  --cs-brand-700: #D2B48C;
+  --cs-brand-800: #E3CDAF;
+  --cs-brand-900: #F0E3CC;
+
+  /* PASS */
+  --cs-pass-50:  #20291F; --cs-pass-100: #27382B; --cs-pass-200: #31452F;
+  --cs-pass-500: #4E8A63; --cs-pass-600: #5C9A70; --cs-pass-700: #8FBC9F;
+  --cs-pass-800: #A6CBB0; --cs-pass-900: #C4DCC9;
+
+  /* FAIL */
+  --cs-fail-50:  #32211E; --cs-fail-100: #3A2422; --cs-fail-200: #4A2C29;
+  --cs-fail-300: #6E4340; --cs-fail-400: #A9645F; --cs-fail-500: #C4574F;
+  --cs-fail-600: #CE6A62; --cs-fail-700: #E08580; --cs-fail-800: #E5A9A5;
+  --cs-fail-900: #F0C0BC;
+
+  /* CRITICAL */
+  --cs-crit-100: #40251E; --cs-crit-200: #53301F; --cs-crit-400: #B4633C;
+  --cs-crit-500: #C46A38; --cs-crit-600: #D4865C; --cs-crit-700: #E0A183;
+
+  /* WARNING */
+  --cs-warn-50:  #33291C; --cs-warn-100: #3E3222; --cs-warn-200: #4E3F2A;
+  --cs-warn-400: #C8A256; --cs-warn-500: #D4AF5E; --cs-warn-600: #DDB970;
+  --cs-warn-700: #E5C88F; --cs-warn-800: #EED9A8; --cs-warn-900: #F4E6C2;
+
+  /* UNABLE */
+  --cs-unable-50:  #262624; --cs-unable-100: #2E2E2B; --cs-unable-200: #3A3A36;
+  --cs-unable-400: #82827C; --cs-unable-500: #94948D; --cs-unable-700: #B7B6AE;
+  --cs-unable-800: #C6C5BD; --cs-unable-900: #D4D3CC;
+
+  /* Accepted risk */
+  --cs-risk-50: #2C2429; --cs-risk-100: #372D33; --cs-risk-200: #453841;
+  --cs-risk-500: #8A6E7E; --cs-risk-700: #B397A6;
+
+  /* Info */
+  --cs-info-50:  #2C2A24; --cs-info-100: #36332B; --cs-info-400: #C3A078;
+  --cs-info-500: #A9825A; --cs-info-800: #D8CCB9; --cs-info-900: #E3D7C3;
+
+  /* Body */
+  --cs-body-bg:   #171614;
+  --cs-body-text: #E9DDC9;
+
+  /* Misc */
+  --cs-topbar-bg:    rgba(23,22,20,0.80);
+  --cs-skeleton-a:   #2B2520;
+  --cs-skeleton-b:   #3A322A;
+  --cs-glow-color:   169 130 90;
+  --cs-scroll-thumb: #3B332B;
+  --cs-scroll-bg:    #171614;
+  --cs-prose-h2:     #E9DDC9;
+  --cs-prose-p:      #C7B9A6;
+  --cs-prose-code-bg:#332C25;
+  --cs-prose-code:   #E3CDAF;
+  --cs-prose-pre-bg: #171614;
+  --cs-prose-pre:    #D8CCB9;
+  --cs-prose-strong: #E9DDC9;
+  --cs-prose-link:   #C3A078;
+  --cs-selection-bg: #6E5540;
+  --cs-selection:    #F2EADC;
+}
+
+/* ================================================================
+   WARM LIGHT THEME
+   Applied when data-theme="light"
+   ================================================================ */
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --cs-surface-bg:    #F3EEE5;
+  --cs-surface-nav:   #EAE1D4;
+  --cs-surface-card:  #FFFCF6;
+  --cs-surface-sec:   #EDE4D7;
+
+  /* Neutral scale — warm brown on light parchment */
+  --cs-neutral-50:  #EDE4D7;   /* hover surfaces */
+  --cs-neutral-100: #E2D2BC;   /* subtle fills */
+  --cs-neutral-200: #DCD0C0;   /* soft border */
+  --cs-neutral-300: #C9B99F;
+  --cs-neutral-400: #A89278;   /* tertiary text */
+  --cs-neutral-500: #887661;   /* secondary text */
+  --cs-neutral-600: #6E5C48;
+  --cs-neutral-700: #56473A;
+  --cs-neutral-800: #4A3C30;
+  --cs-neutral-900: #44372D;   /* primary text */
+  --cs-neutral-950: #2E2217;
+
+  /* Brand — warm amber/terracotta for light */
+  --cs-brand-50:  #F5EFE6;
+  --cs-brand-100: #EDE4D2;
+  --cs-brand-200: #E2D0B6;
+  --cs-brand-300: #CEAF88;
+  --cs-brand-400: #B88D63;
+  --cs-brand-500: #A97B50;
+  --cs-brand-600: #96704B;   /* primary accent */
+  --cs-brand-700: #795638;   /* hover */
+  --cs-brand-800: #5F4229;
+  --cs-brand-900: #3D2A18;
+
+  /* PASS — readable green on warm light */
+  --cs-pass-50:  #EEF5EE; --cs-pass-100: #D6EADA; --cs-pass-200: #BDDCC2;
+  --cs-pass-500: #3D7A52; --cs-pass-600: #2E6641; --cs-pass-700: #245233;
+  --cs-pass-800: #1A3E26; --cs-pass-900: #122B1A;
+
+  /* FAIL — warm red on cream */
+  --cs-fail-50:  #FBF0EE; --cs-fail-100: #F5DAD6; --cs-fail-200: #EDB9B2;
+  --cs-fail-300: #E0968D; --cs-fail-400: #CF6E65; --cs-fail-500: #BB4D45;
+  --cs-fail-600: #A33D36; --cs-fail-700: #7F2F2A; --cs-fail-800: #5E221F;
+  --cs-fail-900: #3D1614;
+
+  /* CRITICAL */
+  --cs-crit-100: #FAEADA; --cs-crit-200: #F3CEAC; --cs-crit-400: #D4743A;
+  --cs-crit-500: #C46030; --cs-crit-600: #A84E24; --cs-crit-700: #883D1C;
+
+  /* WARNING — amber on warm cream */
+  --cs-warn-50:  #FDF6E8; --cs-warn-100: #F9E8BC; --cs-warn-200: #F3D48E;
+  --cs-warn-400: #C8900A; --cs-warn-500: #B07808; --cs-warn-600: #8F6106;
+  --cs-warn-700: #6E4A05; --cs-warn-800: #4E3504; --cs-warn-900: #2E1E02;
+
+  /* UNABLE */
+  --cs-unable-50:  #EEF0EF; --cs-unable-100: #DDE0DF; --cs-unable-200: #C8CECC;
+  --cs-unable-400: #849086; --cs-unable-500: #6B7A6E; --cs-unable-700: #3E4E42;
+  --cs-unable-800: #2B362E; --cs-unable-900: #1A2320;
+
+  /* Accepted risk — muted warm purple */
+  --cs-risk-50: #F5EFF4; --cs-risk-100: #E8D8E6; --cs-risk-200: #D6BCCF;
+  --cs-risk-500: #8A6382; --cs-risk-700: #5C3E57;
+
+  /* Info */
+  --cs-info-50:  #F5EFE6; --cs-info-100: #EDE4D2; --cs-info-400: #96704B;
+  --cs-info-500: #96704B; --cs-info-800: #56473A; --cs-info-900: #44372D;
+
+  /* Body */
+  --cs-body-bg:   #F3EEE5;
+  --cs-body-text: #44372D;
+
+  /* Misc */
+  --cs-topbar-bg:    rgba(234,225,212,0.88);
+  --cs-skeleton-a:   #EDE4D7;
+  --cs-skeleton-b:   #E2D2BC;
+  --cs-glow-color:   150 112 75;
+  --cs-scroll-thumb: #C9B99F;
+  --cs-scroll-bg:    #F3EEE5;
+  --cs-prose-h2:     #44372D;
+  --cs-prose-p:      #6E5C48;
+  --cs-prose-code-bg:#EDE4D7;
+  --cs-prose-code:   #56473A;
+  --cs-prose-pre-bg: #44372D;
+  --cs-prose-pre:    #EDE4D7;
+  --cs-prose-strong: #44372D;
+  --cs-prose-link:   #96704B;
+  --cs-selection-bg: #DCD0C0;
+  --cs-selection:    #2E2217;
+}
+
+/* ================================================================
+   BASE STYLES — reference CSS vars so they switch with theme
+   ================================================================ */
+
+html { scroll-behavior: smooth; }
+
 body {
   -webkit-font-smoothing: antialiased;
-  background-color: #171614;
-  color: #E9DDC9;
+  background-color: var(--cs-body-bg);
+  color: var(--cs-body-text);
   font-family: var(--font-sans);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-::selection { background: #6E5540; color: #F2EADC; }
+::selection { background: var(--cs-selection-bg); color: var(--cs-selection); }
 
 /* Scrollbars */
-* { scrollbar-width: thin; scrollbar-color: #42372E transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--cs-scroll-thumb) transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-thumb { background: #3B332B; border-radius: 8px; border: 2px solid #171614; }
-*::-webkit-scrollbar-thumb:hover { background: #4C3D2C; }
+*::-webkit-scrollbar-thumb { background: var(--cs-scroll-thumb); border-radius: 8px; border: 2px solid var(--cs-scroll-bg); }
+*::-webkit-scrollbar-thumb:hover { opacity: 0.8; }
 *::-webkit-scrollbar-track { background: transparent; }
 
-/* Ambient page glow — subtle radial gradients */
+/* Ambient page glow */
 body::before {
   content: "";
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(1100px 500px at 85% -10%, rgb(169 130 90 / 0.07), transparent 60%),
-    radial-gradient(900px 500px at -15% 110%, rgb(169 130 90 / 0.05), transparent 55%);
+    radial-gradient(1100px 500px at 85% -10%, rgb(var(--cs-glow-color) / 0.08), transparent 60%),
+    radial-gradient(900px 500px at -15% 110%, rgb(var(--cs-glow-color) / 0.05), transparent 55%);
+  transition: background 0.4s ease;
 }
 
-/* ---------------------------------------------------------------- motion */
+/* ================================================================
+   SIDEBAR — uses CSS var directly so it transitions correctly
+   ================================================================ */
+.sidebar-bg { background-color: var(--cs-surface-nav); }
+.topbar-bg  { background-color: var(--cs-topbar-bg); }
 
-@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* ================================================================
+   MOTION
+   ================================================================ */
+
+@keyframes rise-in  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in  { from { opacity: 0; }                              to { opacity: 1; }             }
 @keyframes scale-in { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes draw-line { from { stroke-dashoffset: 240; } to { stroke-dashoffset: 0; } }
 @keyframes pulse-node { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
@@ -158,9 +355,10 @@ body::before {
 @keyframes drift-b { from { transform: translateY(6px); } to { transform: translateY(-6px); } }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-.anim-rise { animation: rise-in 0.55s cubic-bezier(0.22, 0.8, 0.36, 1) both; }
-.anim-fade { animation: fade-in 0.5s ease both; }
+.anim-rise  { animation: rise-in  0.55s cubic-bezier(0.22, 0.8, 0.36, 1) both; }
+.anim-fade  { animation: fade-in  0.5s  ease both; }
 .anim-scale { animation: scale-in 0.35s cubic-bezier(0.22, 0.8, 0.36, 1) both; }
+
 .stagger > * { animation: rise-in 0.55s cubic-bezier(0.22, 0.8, 0.36, 1) both; }
 .stagger > *:nth-child(1) { animation-delay: 0.03s; }
 .stagger > *:nth-child(2) { animation-delay: 0.09s; }
@@ -171,62 +369,87 @@ body::before {
 .stagger > *:nth-child(7) { animation-delay: 0.39s; }
 .stagger > *:nth-child(8) { animation-delay: 0.45s; }
 
-/* Reveal on scroll (used with IntersectionObserver on landing) */
-.reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 0.8, 0.36, 1); }
+/* Scroll reveal */
+.reveal {
+  opacity: 0; transform: translateY(26px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 0.8, 0.36, 1);
+}
 .reveal.is-visible { opacity: 1; transform: none; }
 
-/* Loading skeleton */
+/* Skeleton — uses theme-aware vars */
 .skeleton {
   border-radius: 0.75rem;
-  background: linear-gradient(90deg, #2B2520 25%, #3A322A 50%, #2B2520 75%);
+  background: linear-gradient(90deg, var(--cs-skeleton-a) 25%, var(--cs-skeleton-b) 50%, var(--cs-skeleton-a) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
+  *, *::before, *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+  }
   .reveal { opacity: 1; transform: none; }
-  html { scroll-behavior: auto; }
+  html    { scroll-behavior: auto; }
 }
 
-html { scroll-behavior: smooth; }
+/* ================================================================
+   COMPONENT HELPERS
+   ================================================================ */
 
-/* ---------------------------------------------------------------- components */
-
-/* Cards get a hairline bronze edge on hover */
+/* Panel hover — hairline accent edge */
 .panel { position: relative; }
 .panel::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   border: 1px solid transparent;
-  background: linear-gradient(160deg, rgb(195 160 120 / 0.18), transparent 32%) border-box;
+  background: linear-gradient(160deg, rgb(var(--cs-glow-color) / 0.22), transparent 32%) border-box;
   -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
   opacity: 0; transition: opacity 0.35s ease;
 }
 .panel:hover::after { opacity: 1; }
 
+/* Primary button — bronze gradient, works in both themes */
 .btn-bronze {
-  background: linear-gradient(180deg, #C3A078, #A9825A);
-  color: #171614;
+  background: linear-gradient(180deg, var(--cs-brand-600), var(--cs-brand-500));
+  color: var(--cs-neutral-950);
   font-weight: 600;
-  box-shadow: 0 1px 0 rgb(23 22 20 / 0.4), 0 8px 20px rgb(169 130 90 / 0.18);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.15), 0 6px 16px rgb(var(--cs-glow-color) / 0.22);
+  transition: filter 0.15s ease, box-shadow 0.15s ease;
 }
-.btn-bronze:hover { filter: brightness(1.07); }
+.btn-bronze:hover  { filter: brightness(1.07); }
 .btn-bronze:active { filter: brightness(0.95); }
 
-/* Landing hero network */
+/* Landing hero network lines */
 .net-line { stroke-dasharray: 240; animation: draw-line 6s ease forwards; }
 
-/* Markdown (finding explanations) — dark */
-.prose-md h2 { font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; margin: 1rem 0 0.35rem; color: #E9DDC9; }
-.prose-md p, .prose-md li { font-size: 0.875rem; line-height: 1.65; color: #C7B9A6; }
-.prose-md ul { list-style: disc; padding-left: 1.25rem; }
-.prose-md ol { list-style: decimal; padding-left: 1.25rem; }
-.prose-md code { background: #332C25; color: #E3CDAF; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.8rem; font-family: var(--font-mono); }
-.prose-md pre { background: #171614; color: #D8CCB9; padding: 0.75rem; border-radius: 8px; overflow-x: auto; margin: 0.5rem 0; }
+/* ================================================================
+   MARKDOWN PROSE (finding explanations, README-style content)
+   ================================================================ */
+.prose-md h2       { font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; margin: 1rem 0 0.35rem; color: var(--cs-prose-h2); }
+.prose-md p,
+.prose-md li       { font-size: 0.875rem; line-height: 1.65; color: var(--cs-prose-p); }
+.prose-md ul       { list-style: disc; padding-left: 1.25rem; }
+.prose-md ol       { list-style: decimal; padding-left: 1.25rem; }
+.prose-md code     { background: var(--cs-prose-code-bg); color: var(--cs-prose-code); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.8rem; font-family: var(--font-mono); }
+.prose-md pre      { background: var(--cs-prose-pre-bg); color: var(--cs-prose-pre); padding: 0.75rem; border-radius: 8px; overflow-x: auto; margin: 0.5rem 0; }
 .prose-md pre code { background: transparent; color: inherit; padding: 0; }
-.prose-md strong { color: #E9DDC9; }
-.prose-md a { color: #C3A078; text-decoration: underline; }
+.prose-md strong   { color: var(--cs-prose-strong); }
+.prose-md a        { color: var(--cs-prose-link); text-decoration: underline; }
 
 /* Landing page typography */
 .landing h1, .landing h2 { font-family: var(--font-display); }
+
+/* Theme transition — smooth color change on the whole page */
+*, *::before, *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-duration: 0.25s;
+  transition-timing-function: ease;
+}
+/* Exclude animation-only elements from the transition override */
+.anim-rise, .anim-fade, .anim-scale,
+.stagger > *, .reveal, .skeleton,
+[class*="animate-"] {
+  transition-property: none;
+}

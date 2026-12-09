@@ -60,8 +60,10 @@ def test_health_endpoint(server_running):
 # ── T02 ──────────────────────────────────────────────────────────────────────
 def test_spa_served_with_new_build(server_running):
     html = _get("/")
-    assert "bg-black" in html, "SPA index.html must contain new dark-theme build marker"
+    # New build uses data-theme="dark" (CSS-var based dual-theme system) instead of bg-black
+    assert 'data-theme="dark"' in html, "SPA index.html must contain data-theme=dark attribute"
     assert "ConfigShield" in html
+    assert "configshield.theme" in html, "Flash-prevention script must be present"
 
 
 # ── T03 ──────────────────────────────────────────────────────────────────────

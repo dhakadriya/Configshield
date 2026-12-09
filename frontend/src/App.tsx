@@ -1,9 +1,11 @@
 import {
   Activity, ChevronRight, FileText, GitCompare, LayoutDashboard, ListChecks,
-  LogOut, Menu, PanelLeftClose, PanelLeftOpen, Server, ShieldAlert, ShieldCheck, Sliders,
+  LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Server, ShieldAlert,
+  ShieldCheck, Sliders, Sun,
 } from "lucide-react";
 import { useEffect, useState, type ComponentType } from "react";
 import { api, auth, setUnauthorizedHandler } from "./api";
+import { useTheme } from "./theme";
 import ActivityPage from "./pages/Activity";
 import AssetsPage from "./pages/Assets";
 import CompliancePage from "./pages/Compliance";
@@ -58,6 +60,7 @@ export default function App() {
   const [route, setRoute] = useState(readHash());
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
+  const { theme, toggle } = useTheme();
 
   useEffect(() => {
     setUnauthorizedHandler(() => setUser(null));
@@ -85,10 +88,10 @@ export default function App() {
   const group = NAV.find((n) => n.id === page)?.group ?? "";
 
   return (
-    <div className="flex min-h-screen bg-black">
+    <div className="flex min-h-screen" style={{ backgroundColor: "var(--cs-body-bg)" }}>
       {/* -------------------------------------------------- sidebar (desktop) */}
       <nav aria-label="Main"
-        className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-200/40 bg-[#211C18] transition-[width] duration-300 ease-in-out md:flex ${collapsed ? "w-[76px]" : "w-64"}`}>
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-200/40 sidebar-bg transition-[width] duration-300 ease-in-out md:flex ${collapsed ? "w-[76px]" : "w-64"}`}>
         <div className="flex h-16 items-center gap-3 border-b border-slate-200/40 px-4">
           <a href="#/overview" aria-label="ConfigShield dashboard" className="shrink-0"><Logo size={22} /></a>
           {!collapsed && (
@@ -134,7 +137,7 @@ export default function App() {
       {mobileNav && (
         <div className="fixed inset-0 z-50 md:hidden">
           <button aria-label="Close navigation" className="anim-fade absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setMobileNav(false)} />
-          <nav className="anim-rise absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col border-r border-slate-200/40 bg-[#211C18] shadow-2xl">
+          <nav className="anim-rise absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col border-r border-slate-200/40 sidebar-bg shadow-2xl">
             <div className="flex h-16 items-center gap-3 border-b border-slate-200/40 px-4">
               <Logo size={22} />
               <div className="font-display text-base font-semibold text-slate-900">Config<span className="text-brand-600">Shield</span></div>
@@ -164,7 +167,7 @@ export default function App() {
       {/* -------------------------------------------------- main column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* top bar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200/40 bg-black/80 px-4 backdrop-blur-xl md:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200/40 topbar-bg px-4 backdrop-blur-xl md:px-6">
           <button aria-label="Open navigation" className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-white/5 hover:text-slate-800 md:hidden" onClick={() => setMobileNav(true)}>
             <Menu className="h-5 w-5" />
           </button>
@@ -176,6 +179,15 @@ export default function App() {
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden rounded-full border border-slate-200/50 px-3 py-1 font-mono text-[11px] text-slate-500 sm:block">{version ? `v${version}` : ""}</span>
+            {/* Theme toggle */}
+            <button
+              onClick={toggle}
+              aria-label={theme === "dark" ? "Switch to Warm Light theme" : "Switch to Dark theme"}
+              title={theme === "dark" ? "Switch to Warm Light theme" : "Switch to Dark theme"}
+              className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100/60 hover:text-slate-800"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
             <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/40 bg-white/40 px-3 py-1.5">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand-300 to-brand-500 text-xs font-bold text-black/70">{user?.[0]?.toUpperCase()}</span>
               <div className="hidden sm:block">

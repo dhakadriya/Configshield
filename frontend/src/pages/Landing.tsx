@@ -1,9 +1,10 @@
 import {
   Activity, ArrowRight, BookOpenCheck, FileText, GitCompare, Globe, Layers,
-  ListChecks, Menu, Radar, ScanSearch, Server, ShieldCheck, SlidersHorizontal, Terminal, X,
+  ListChecks, Menu, Moon, Radar, ScanSearch, Server, ShieldCheck, SlidersHorizontal, Sun, Terminal, X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useReveal } from "../components/ui";
+import { useTheme } from "../theme";
 
 /* ---------------------------------------------------------------- logo */
 
@@ -107,6 +108,7 @@ const ARCH = [
 export default function Landing({ onOpenDashboard, authed }: { onOpenDashboard: () => void; authed: boolean }) {
   useReveal();
   const [open, setOpen] = useState(false);
+  const { theme, toggle } = useTheme();
   useEffect(() => () => { window.scrollTo(0, 0); }, []);
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -118,7 +120,7 @@ export default function Landing({ onOpenDashboard, authed }: { onOpenDashboard: 
   ] as const;
 
   return (
-    <div className="landing min-h-screen bg-black text-slate-900" id="top">
+    <div className="landing min-h-screen text-slate-900" id="top" style={{ backgroundColor: "var(--cs-body-bg)" }}>
       {/* ---------------------------------------------------------- nav */}
       <nav className="fixed inset-x-0 top-0 z-40 border-b border-white/5 bg-black/70 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
@@ -133,6 +135,14 @@ export default function Landing({ onOpenDashboard, authed }: { onOpenDashboard: 
             <button onClick={onOpenDashboard}
               className="btn-bronze inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm transition-all active:scale-[0.98]">
               {authed ? "Open Dashboard" : "Sign In"}<ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              onClick={toggle}
+              aria-label={theme === "dark" ? "Switch to Warm Light theme" : "Switch to Dark theme"}
+              title={theme === "dark" ? "Switch to Warm Light theme" : "Switch to Dark theme"}
+              className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-white/5 hover:text-slate-800"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
           </div>
           <button aria-label="Menu" className="rounded-lg p-2 text-slate-500 md:hidden" onClick={() => setOpen(!open)}>

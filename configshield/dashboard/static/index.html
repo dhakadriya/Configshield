@@ -1,16 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="description" content="ConfigShield — evidence-driven infrastructure security assessment for websites and Linux servers." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A9825A' stroke-width='2.2'><path d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/><path d='m9 12 2 2 4-4'/></svg>" />
     <title>ConfigShield — Infrastructure Security Assessment</title>
-    <script type="module" crossorigin src="/assets/index-3BRUmjbh.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-HYajIZYp.css">
+    <!--
+      Flash-prevention: apply the saved theme synchronously before the first
+      paint so the user never sees a dark→light flicker on refresh.
+    -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("configshield.theme");
+          if (t === "light" || t === "dark") {
+            document.documentElement.setAttribute("data-theme", t);
+            document.documentElement.style.colorScheme = t === "dark" ? "dark" : "light";
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-TFxjXCOs.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-C5gvt5w2.css">
   </head>
-  <body class="bg-black">
+  <body>
     <div id="root"></div>
   </body>
 </html>

@@ -4,6 +4,7 @@ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, X
 import { api, type Asset, type DriftReport, type Scan } from "../api";
 import { PageHeader } from "../App";
 import { Card, Empty, ErrorBox, fmtDate, selectCls, SeverityBadge, Spinner, StatusBadge } from "../components/ui";
+import { useThemeTokens } from "../theme";
 
 export default function DriftPage({ assetId }: { assetId?: number }) {
   const [assets, setAssets] = useState<Asset[] | null>(null);
@@ -12,6 +13,8 @@ export default function DriftPage({ assetId }: { assetId?: number }) {
   const [to, setTo] = useState<number | undefined>();
   const [data, setData] = useState<{ report: DriftReport | null; scans: Scan[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const tk = useThemeTokens();
+  const axis = { fontSize: 12, fill: tk.chartAxis };
 
   useEffect(() => { api.assets().then((a) => { setAssets(a); if (!aid && a.length) setAid(a[0].id); }).catch((e) => setError(e.message)); }, []); // eslint-disable-line
   useEffect(() => { if (assetId) setAid(assetId); }, [assetId]);
@@ -42,10 +45,10 @@ export default function DriftPage({ assetId }: { assetId?: number }) {
             <Card title="Timeline">
               <div className="h-52"><ResponsiveContainer>
                 <LineChart data={data.scans} margin={{ left: -20, right: 10 }}>
-                  <CartesianGrid vertical={false} stroke="#3A322B" />
-                  <XAxis dataKey="id" tickFormatter={(v) => `#${v}`} tick={{ fontSize: 12, fill: "#B9AA96" }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#B9AA96" }} />
-                  <Tooltip labelFormatter={(v) => `Scan #${v}`} contentStyle={{ background: "#2B2520", border: "1px solid #42372E", borderRadius: 10, color: "#E9DDC9" }} labelStyle={{ color: "#B9AA96" }} itemStyle={{ color: "#E9DDC9" }} /><Legend />
+                  <CartesianGrid vertical={false} stroke={tk.chartGrid} />
+                  <XAxis dataKey="id" tickFormatter={(v) => `#${v}`} tick={axis} />
+                  <YAxis allowDecimals={false} tick={axis} />
+                  <Tooltip labelFormatter={(v) => `Scan #${v}`} contentStyle={{ background: tk.tooltipBg, border: `1px solid ${tk.tooltipBorder}`, borderRadius: 10, color: tk.tooltipText }} labelStyle={{ color: tk.tooltipLabel }} itemStyle={{ color: tk.tooltipText }} /><Legend />
                   <Line dataKey="failed" name="Failed checks" stroke="#C4574F" strokeWidth={2.5} animationDuration={900} />
                   <Line dataKey="passed" name="Passed checks" stroke="#5C9A70" strokeWidth={2.5} animationDuration={900} />
                 </LineChart>

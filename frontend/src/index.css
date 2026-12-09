@@ -1,0 +1,232 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+@import "tailwindcss";
+
+/* ============================================================
+   ConfigShield design system — dark cinematic, warm bronze
+   Strategy: the pages use Tailwind's semantic scales
+   (white / slate / brand / status colors), so we redefine
+   those tokens to the earth-tone palette. Every screen
+   reskins without touching page logic.
+   ============================================================ */
+
+@theme {
+  /* Typography */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces", "Georgia", "Inter", ui-serif, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Core surfaces ------------------------------------------------ */
+  --color-white: #2B2520;            /* cards & panels (Warm Graphite) */
+  --color-black: #171614;            /* page background (Deep Charcoal) */
+
+  /* Neutral scale (was slate) — beige on espresso */
+  --color-slate-50:  #1E1A16;        /* hover surfaces */
+  --color-slate-100: #332C25;        /* subtle fills, dividers */
+  --color-slate-200: #42372E;        /* soft border */
+  --color-slate-300: #5A4C3F;        /* stronger border / ring */
+  --color-slate-400: #8A7B66;        /* tertiary text */
+  --color-slate-500: #B9AA96;        /* secondary text (Muted Sand) */
+  --color-slate-600: #C7B9A6;
+  --color-slate-700: #D8CCB9;
+  --color-slate-800: #E3D7C3;
+  --color-slate-900: #E9DDC9;        /* primary text (Warm Beige) */
+  --color-slate-950: #F2EADC;
+
+  /* Brand (was blue) — bronze & soft gold */
+  --color-brand-50:  #2E271F;
+  --color-brand-100: #3B3024;
+  --color-brand-200: #4C3D2C;
+  --color-brand-300: #6E5540;
+  --color-brand-400: #8F6C45;
+  --color-brand-500: #A9825A;        /* Bronze */
+  --color-brand-600: #C3A078;        /* Soft Gold — primary action */
+  --color-brand-700: #D2B48C;
+  --color-brand-800: #E3CDAF;
+  --color-brand-900: #F0E3CC;
+
+  /* Muted security states --------------------------------------- */
+  /* PASS / verified (muted green) */
+  --color-emerald-50:  #20291F;
+  --color-emerald-100: #27382B;
+  --color-emerald-200: #31452F;
+  --color-emerald-500: #4E8A63;
+  --color-emerald-600: #5C9A70;
+  --color-emerald-700: #8FBC9F;
+  --color-emerald-800: #A6CBB0;
+  --color-emerald-900: #C4DCC9;
+
+  /* FAIL / open (muted red) */
+  --color-red-50:  #32211E;
+  --color-red-100: #3A2422;
+  --color-red-200: #4A2C29;
+  --color-red-300: #6E4340;
+  --color-red-400: #A9645F;
+  --color-red-500: #C4574F;
+  --color-red-600: #CE6A62;
+  --color-red-700: #E08580;
+  --color-red-800: #E5A9A5;
+  --color-red-900: #F0C0BC;
+
+  /* CRITICAL / worsened (deeper red) */
+  --color-orange-100: #40251E;
+  --color-orange-200: #53301F;
+  --color-orange-400: #B4633C;
+  --color-orange-500: #C46A38;
+  --color-orange-600: #D4865C;
+  --color-orange-700: #E0A183;
+
+  /* WARNING (soft amber) */
+  --color-amber-50:  #33291C;
+  --color-amber-100: #3E3222;
+  --color-amber-200: #4E3F2A;
+  --color-amber-400: #C8A256;
+  --color-amber-500: #D4AF5E;
+  --color-amber-600: #DDB970;
+  --color-amber-700: #E5C88F;
+  --color-amber-800: #EED9A8;
+  --color-amber-900: #F4E6C2;
+
+  /* UNABLE_TO_ASSESS / N/A (neutral grey) */
+  --color-sky-50:  #262624;
+  --color-sky-100: #2E2E2B;
+  --color-sky-200: #3A3A36;
+  --color-sky-400: #82827C;
+  --color-sky-500: #94948D;
+  --color-sky-700: #B7B6AE;
+  --color-sky-800: #C6C5BD;
+  --color-sky-900: #D4D3CC;
+
+  /* Accepted risk (muted plum) */
+  --color-purple-50:  #2C2429;
+  --color-purple-100: #372D33;
+  --color-purple-200: #453841;
+  --color-purple-500: #8A6E7E;
+  --color-purple-700: #B397A6;
+
+  /* Info (warm neutral, was cyan) */
+  --color-cyan-50:  #2C2A24;
+  --color-cyan-100: #36332B;
+  --color-cyan-500: #A9825A;
+  --color-cyan-900: #E3D7C3;
+  --color-cyan-800: #D8CCB9;
+  --color-cyan-400: #C3A078;
+
+  /* Shadows & radii */
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-xl: 0 12px 32px rgb(0 0 0 / 0.5);
+  --shadow-2xl: 0 20px 60px rgb(0 0 0 / 0.6);
+}
+
+/* ---------------------------------------------------------------- base */
+
+html { color-scheme: dark; }
+body {
+  -webkit-font-smoothing: antialiased;
+  background-color: #171614;
+  color: #E9DDC9;
+  font-family: var(--font-sans);
+}
+
+::selection { background: #6E5540; color: #F2EADC; }
+
+/* Scrollbars */
+* { scrollbar-width: thin; scrollbar-color: #42372E transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: #3B332B; border-radius: 8px; border: 2px solid #171614; }
+*::-webkit-scrollbar-thumb:hover { background: #4C3D2C; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Ambient page glow — subtle radial gradients */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1100px 500px at 85% -10%, rgb(169 130 90 / 0.07), transparent 60%),
+    radial-gradient(900px 500px at -15% 110%, rgb(169 130 90 / 0.05), transparent 55%);
+}
+
+/* ---------------------------------------------------------------- motion */
+
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scale-in { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes draw-line { from { stroke-dashoffset: 240; } to { stroke-dashoffset: 0; } }
+@keyframes pulse-node { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes drift-a { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+@keyframes drift-b { from { transform: translateY(6px); } to { transform: translateY(-6px); } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.anim-rise { animation: rise-in 0.55s cubic-bezier(0.22, 0.8, 0.36, 1) both; }
+.anim-fade { animation: fade-in 0.5s ease both; }
+.anim-scale { animation: scale-in 0.35s cubic-bezier(0.22, 0.8, 0.36, 1) both; }
+.stagger > * { animation: rise-in 0.55s cubic-bezier(0.22, 0.8, 0.36, 1) both; }
+.stagger > *:nth-child(1) { animation-delay: 0.03s; }
+.stagger > *:nth-child(2) { animation-delay: 0.09s; }
+.stagger > *:nth-child(3) { animation-delay: 0.15s; }
+.stagger > *:nth-child(4) { animation-delay: 0.21s; }
+.stagger > *:nth-child(5) { animation-delay: 0.27s; }
+.stagger > *:nth-child(6) { animation-delay: 0.33s; }
+.stagger > *:nth-child(7) { animation-delay: 0.39s; }
+.stagger > *:nth-child(8) { animation-delay: 0.45s; }
+
+/* Reveal on scroll (used with IntersectionObserver on landing) */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 0.8, 0.36, 1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* Loading skeleton */
+.skeleton {
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, #2B2520 25%, #3A322A 50%, #2B2520 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
+  .reveal { opacity: 1; transform: none; }
+  html { scroll-behavior: auto; }
+}
+
+html { scroll-behavior: smooth; }
+
+/* ---------------------------------------------------------------- components */
+
+/* Cards get a hairline bronze edge on hover */
+.panel { position: relative; }
+.panel::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border: 1px solid transparent;
+  background: linear-gradient(160deg, rgb(195 160 120 / 0.18), transparent 32%) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity 0.35s ease;
+}
+.panel:hover::after { opacity: 1; }
+
+.btn-bronze {
+  background: linear-gradient(180deg, #C3A078, #A9825A);
+  color: #171614;
+  font-weight: 600;
+  box-shadow: 0 1px 0 rgb(23 22 20 / 0.4), 0 8px 20px rgb(169 130 90 / 0.18);
+}
+.btn-bronze:hover { filter: brightness(1.07); }
+.btn-bronze:active { filter: brightness(0.95); }
+
+/* Landing hero network */
+.net-line { stroke-dasharray: 240; animation: draw-line 6s ease forwards; }
+
+/* Markdown (finding explanations) — dark */
+.prose-md h2 { font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; margin: 1rem 0 0.35rem; color: #E9DDC9; }
+.prose-md p, .prose-md li { font-size: 0.875rem; line-height: 1.65; color: #C7B9A6; }
+.prose-md ul { list-style: disc; padding-left: 1.25rem; }
+.prose-md ol { list-style: decimal; padding-left: 1.25rem; }
+.prose-md code { background: #332C25; color: #E3CDAF; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.8rem; font-family: var(--font-mono); }
+.prose-md pre { background: #171614; color: #D8CCB9; padding: 0.75rem; border-radius: 8px; overflow-x: auto; margin: 0.5rem 0; }
+.prose-md pre code { background: transparent; color: inherit; padding: 0; }
+.prose-md strong { color: #E9DDC9; }
+.prose-md a { color: #C3A078; text-decoration: underline; }
+
+/* Landing page typography */
+.landing h1, .landing h2 { font-family: var(--font-display); }

@@ -761,24 +761,132 @@ def logs(limit: int = typer.Option(30, "--limit", "-n")):
 
 
 # ----------------------------------------------------------------------------- dashboard
+
+def _port_free(host: str, port: int) -> bool:
+    """Return True if no process is already listening on host:port."""
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.5)
+        return s.connect_ex((host, port)) != 0
+
+
+def _wait_ready(url: str, timeout: int = 30) -> bool:
+    """Poll GET url until it returns 200 or timeout (seconds) elapses."""
+    import time
+    import urllib.request
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            urllib.request.urlopen(url, timeout=2)  # noqa: S310
+            return True
+        except Exception:  # noqa: BLE001
+            time.sleep(0.4)
+    return False
+
+
 @app.command()
-def dashboard(host: str = typer.Option("127.0.0.1", help="Bind address (keep 127.0.0.1 unless you need remote access)"),
-              port: int = typer.Option(8080), open_browser: bool = typer.Option(True, "--open/--no-open")):
-    """Start the built-in web dashboard."""
+def dashboard(
+    host: str = typer.Option("127.0.0.1", help="Bind address (keep 127.0.0.1 unless you need remote access)."),
+    port: int = typer.Option(8080, help="Port to listen on."),
+    no_browser: bool = typer.Option(False, "--no-browser", help="Do not open the browser automatically."),
+    open_browser: bool = typer.Option(True, "--open/--no-open", hidden=True),  # kept for back-compat
+):
+    """Start the built-in web dashboard (production React build + Python API)."""
+    import subprocess
+    import sys
     import uvicorn
+
     ensure_config()
     with session_scope() as s:
         if not s.scalar(select(func.count(User.id))):
-            console.print("[yellow]No dashboard user yet - run [bold]configshield init[/] first.[/]")
+            console.print(
+                Panel.fit(
+                    "[yellow]No dashboard user yet.[/]\n"
+                    "Run [bold]configshield init[/] first to create an admin account.",
+                    title="ConfigShield", border_style="yellow",
+                )
+            )
             raise typer.Exit(1)
-    url = f"http://{'localhost' if host in ('127.0.0.1', '0.0.0.0') else host}:{port}"
-    console.print(Panel.fit(f"Dashboard running at [bold]{url}[/]\nPress Ctrl+C to stop.", border_style="blue"))
-    if open_browser:
-        try:
-            webbrowser.open(url)
-        except Exception:  # noqa: BLE001
-            pass
-    uvicorn.run("configshield.api.app:app", host=host, port=port, log_level="warning")
+
+    # ── Build check ────────────────────────────────────────────────────────────
+    from .api.app import STATIC  # local import to avoid circular
+    index_html = STATIC / "index.html"
+    if not index_html.exists():
+        console.print(
+            Panel.fit(
+                "[yellow]Production frontend build not found.[/]\n\n"
+                "Run the following commands to build it:\n\n"
+                "  [bold]cd frontend[/]\n"
+                "  [bold]npm install[/]\n"
+                "  [bold]npm run build[/]\n\n"
+                "Then run [bold]configshield dashboard[/] again.",
+                title="ConfigShield — build required",
+                border_style="yellow",
+            )
+        )
+        raise typer.Exit(1)
+
+    # ── Port conflict check ────────────────────────────────────────────────────
+    if not _port_free(host, port):
+        health_url = f"http://{'localhost' if host in ('127.0.0.1', '0.0.0.0') else host}:{port}/api/health"
+        if _wait_ready(health_url, timeout=2):
+            # A ConfigShield instance is already running on this port — just open it.
+            url = f"http://{'localhost' if host in ('127.0.0.1', '0.0.0.0') else host}:{port}"
+            console.print(
+                Panel.fit(
+                    f"Dashboard already running at [bold]{url}[/]",
+                    title="ConfigShield", border_style="bright_yellow",
+                )
+            )
+            if not no_browser and open_browser:
+                try:
+                    webbrowser.open(url)
+                except Exception:  # noqa: BLE001
+                    pass
+            return
+        console.print(
+            Panel.fit(
+                f"[red]Port {port} is already in use by a different process.[/]\n"
+                f"Try [bold]configshield dashboard --port {port + 1}[/]",
+                title="ConfigShield — port conflict", border_style="red",
+            )
+        )
+        raise typer.Exit(1)
+
+    # ── Launch ─────────────────────────────────────────────────────────────────
+    display_host = "localhost" if host in ("127.0.0.1", "0.0.0.0") else host
+    url = f"http://{display_host}:{port}"
+
+    console.print(
+        Panel.fit(
+            f"[bold]ConfigShield[/] [dim]v{__version__}[/]\n\n"
+            f"  Dashboard  [bold]{url}[/]\n"
+            f"  API docs   [dim]{url}/api/docs[/]\n\n"
+            "[dim]Press Ctrl+C to stop.[/]",
+            title="[bold]◆ ConfigShield Dashboard[/]",
+            border_style="yellow",
+            padding=(1, 2),
+        )
+    )
+
+    if not no_browser and open_browser:
+        # Open browser once the server is ready, in a background thread.
+        import threading
+        health_url = f"http://{display_host}:{port}/api/health"
+        def _open_when_ready():
+            if _wait_ready(health_url, timeout=30):
+                try:
+                    webbrowser.open(url)
+                except Exception:  # noqa: BLE001
+                    pass
+        threading.Thread(target=_open_when_ready, daemon=True).start()
+
+    uvicorn.run(
+        "configshield.api.app:app",
+        host=host,
+        port=port,
+        log_level="warning",
+    )
 
 
 if __name__ == "__main__":

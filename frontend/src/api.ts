@@ -65,8 +65,14 @@ export class ApiError extends Error { constructor(public status: number, msg: st
 let onUnauthorized: () => void = () => {};
 export const setUnauthorizedHandler = (fn: () => void) => { onUnauthorized = fn; };
 
+// In development (npm run dev) this is "" — Vite's proxy handles /api → backend.
+// In a cloud deployment where the frontend is hosted separately, set
+// VITE_API_BASE_URL=https://api.your-host.com in the build environment.
+// When served by `configshield dashboard` (same origin), leave it blank.
+const API_BASE: string = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "";
+
 async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
-  const res = await fetch(url, {
+  const res = await fetch(API_BASE + url, {
     method,
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -119,7 +125,7 @@ export const api = {
 };
 
 export async function download(url: string, filename: string) {
-  const res = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const res = await fetch(API_BASE + url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
   if (!res.ok) throw new ApiError(res.status, `Download failed (${res.status})`);
   const blob = await res.blob();
   const a = document.createElement("a");

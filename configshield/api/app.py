@@ -78,6 +78,12 @@ class Login(BaseModel):
     password: str
 
 
+@app.get("/api/health", include_in_schema=False)
+def health():
+    """Liveness probe used by `configshield dashboard` to know the server is ready."""
+    return {"ok": True}
+
+
 @app.post("/api/auth/login")
 def login(body: Login):
     with session_scope() as s:

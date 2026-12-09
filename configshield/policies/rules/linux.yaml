@@ -1,0 +1,360 @@
+# ConfigShield Linux policy pack (based on CIS Distribution Independent / Ubuntu Linux Benchmark topics).
+- id: LNX-SSH-001
+  title: SSH root login must be disabled
+  asset_type: linux
+  category: SSH server
+  fact: linux.sshd.permitrootlogin
+  operator: equals
+  expected: "no"
+  severity: high
+  scope: network
+  impact: The most powerful account can be attacked directly over the network.
+  attack: Automated brute-force or stolen-key attacks give immediate full control of the server.
+  remediation: Set 'PermitRootLogin no' in /etc/ssh/sshd_config and use a normal account with sudo.
+  fix_commands: ["sudo sed -i 's/^#\\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config", "sudo systemctl reload ssh"]
+  references: {cis: "SSH Server - Ensure SSH root login is disabled", nist: "AC-6(2), AC-17"}
+
+- id: LNX-SSH-002
+  title: SSH password authentication should be disabled
+  asset_type: linux
+  category: SSH server
+  fact: linux.sshd.passwordauthentication
+  operator: equals
+  expected: "no"
+  severity: medium
+  scope: network
+  confidence: 0.9
+  impact: Accounts can be attacked with password guessing.
+  attack: Credential stuffing and brute force against weak or reused passwords.
+  remediation: Use SSH keys and set 'PasswordAuthentication no'.
+  fix_commands: ["sudo sed -i 's/^#\\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config", "sudo systemctl reload ssh"]
+  references: {cis: "SSH Server - Ensure strong authentication", nist: "IA-2, IA-5"}
+
+- id: LNX-SSH-003
+  title: SSH must not permit empty passwords
+  asset_type: linux
+  category: SSH server
+  fact: linux.sshd.permitemptypasswords
+  operator: equals
+  expected: "no"
+  severity: critical
+  scope: network
+  impact: Accounts without a password can log in remotely.
+  attack: Anyone who knows a username gets a shell.
+  remediation: Set 'PermitEmptyPasswords no'.
+  fix_commands: ["sudo sed -i 's/^#\\?PermitEmptyPasswords.*/PermitEmptyPasswords no/' /etc/ssh/sshd_config", "sudo systemctl reload ssh"]
+  references: {cis: "SSH Server - Ensure PermitEmptyPasswords is disabled", nist: "IA-5"}
+
+- id: LNX-SSH-004
+  title: SSH MaxAuthTries must be 4 or less
+  asset_type: linux
+  category: SSH server
+  fact: linux.sshd.maxauthtries
+  operator: lte
+  expected: 4
+  severity: low
+  scope: network
+  impact: More password guesses are allowed per connection.
+  attack: Speeds up brute-force attacks.
+  remediation: Set 'MaxAuthTries 4'.
+  references: {cis: "SSH Server - Ensure MaxAuthTries is set to 4 or less", nist: "AC-7"}
+
+- id: LNX-SSH-005
+  title: SSH X11 forwarding must be disabled
+  asset_type: linux
+  category: SSH server
+  fact: linux.sshd.x11forwarding
+  operator: equals
+  expected: "no"
+  severity: low
+  scope: network
+  impact: Exposes the client's X display to the server.
+  attack: A compromised server can capture keystrokes or screenshots from the admin's desktop.
+  remediation: Set 'X11Forwarding no'.
+  references: {cis: "SSH Server - Ensure X11 forwarding is disabled", nist: "CM-7"}
+
+- id: LNX-SSH-006
+  title: SSH host-based authentication must be disabled
+  asset_type: linux
+  category: SSH server
+  fact: linux.sshd.hostbasedauthentication
+  operator: equals
+  expected: "no"
+  severity: medium
+  scope: network
+  impact: Trust is granted based on the client host instead of the user.
+  attack: Compromising one trusted host grants access to this one.
+  remediation: Set 'HostbasedAuthentication no' and 'IgnoreRhosts yes'.
+  references: {cis: "SSH Server - Ensure HostbasedAuthentication is disabled", nist: "IA-2"}
+
+- id: LNX-USR-001
+  title: Only root may have UID 0
+  asset_type: linux
+  category: Accounts
+  fact: linux.users.uid0_non_root
+  operator: empty
+  severity: critical
+  scope: local
+  impact: Extra accounts have full root privileges.
+  attack: A hidden UID-0 account is a classic backdoor left by attackers.
+  remediation: Remove the extra account or give it a normal UID.
+  references: {cis: "User and Group Settings - Ensure root is the only UID 0 account", nist: "AC-6"}
+
+- id: LNX-USR-002
+  title: No account may have an empty password
+  asset_type: linux
+  category: Accounts
+  fact: linux.users.empty_password
+  operator: empty
+  severity: critical
+  scope: local
+  impact: Accounts can be used without any password.
+  attack: Local or remote login without credentials.
+  remediation: Lock the account ('sudo passwd -l <user>') or set a strong password.
+  references: {cis: "Ensure password fields are not empty", nist: "IA-5"}
+
+- id: LNX-SUD-001
+  title: sudo must not grant passwordless full root access
+  asset_type: linux
+  category: Privilege management
+  fact: linux.sudo.nopasswd_all
+  operator: empty
+  severity: high
+  scope: local
+  impact: Any process running as that user becomes root with no password.
+  attack: A compromised user account or web shell escalates to root instantly.
+  remediation: "Remove 'NOPASSWD: ALL' entries; grant only specific commands where needed."
+  fix_commands: ["sudo visudo"]
+  references: {cis: "Ensure users must provide password for privilege escalation", nist: "AC-6, IA-11"}
+
+- id: LNX-PRM-001
+  title: /etc/passwd permissions must be 644 or stricter
+  asset_type: linux
+  category: File permissions
+  fact: linux.perm.etc_passwd
+  operator: mode_at_most
+  expected: "644"
+  severity: medium
+  scope: local
+  impact: Users could modify the account database.
+  attack: Adding a UID-0 line to /etc/passwd gives instant root.
+  remediation: Run 'sudo chmod 644 /etc/passwd'.
+  fix_commands: ["sudo chown root:root /etc/passwd", "sudo chmod 644 /etc/passwd"]
+  references: {cis: "System File Permissions - /etc/passwd", nist: "AC-3"}
+
+- id: LNX-PRM-002
+  title: /etc/shadow permissions must be 640 or stricter
+  asset_type: linux
+  category: File permissions
+  fact: linux.perm.etc_shadow
+  operator: mode_at_most
+  expected: "640"
+  severity: high
+  scope: local
+  impact: Password hashes can be read by ordinary users.
+  attack: Hashes are copied and cracked offline.
+  remediation: Run 'sudo chmod 640 /etc/shadow' (owner root, group shadow).
+  fix_commands: ["sudo chown root:shadow /etc/shadow", "sudo chmod 640 /etc/shadow"]
+  references: {cis: "System File Permissions - /etc/shadow", nist: "AC-3, IA-5"}
+
+- id: LNX-PRM-003
+  title: /etc/group permissions must be 644 or stricter
+  asset_type: linux
+  category: File permissions
+  fact: linux.perm.etc_group
+  operator: mode_at_most
+  expected: "644"
+  severity: medium
+  scope: local
+  impact: Users could add themselves to privileged groups.
+  attack: Joining the sudo or docker group leads to root.
+  remediation: Run 'sudo chmod 644 /etc/group'.
+  references: {cis: "System File Permissions - /etc/group", nist: "AC-3"}
+
+- id: LNX-PRM-004
+  title: /etc/gshadow permissions must be 640 or stricter
+  asset_type: linux
+  category: File permissions
+  fact: linux.perm.etc_gshadow
+  operator: mode_at_most
+  expected: "640"
+  severity: medium
+  scope: local
+  impact: Group password hashes can be read.
+  attack: Offline cracking of group passwords.
+  remediation: Run 'sudo chmod 640 /etc/gshadow'.
+  references: {cis: "System File Permissions - /etc/gshadow", nist: "AC-3"}
+
+- id: LNX-PRM-005
+  title: sshd_config permissions must be 600 or stricter
+  asset_type: linux
+  category: File permissions
+  fact: linux.perm.sshd_config
+  operator: mode_at_most
+  expected: "600"
+  severity: medium
+  scope: local
+  impact: Other users can read (or change) the SSH server configuration.
+  attack: Reading or weakening the SSH configuration helps plan an attack.
+  remediation: Run 'sudo chmod 600 /etc/ssh/sshd_config'.
+  references: {cis: "SSH Server - Ensure permissions on /etc/ssh/sshd_config are configured", nist: "AC-3, CM-6"}
+
+- id: LNX-PRM-006
+  title: /etc/crontab permissions must be 600 or stricter
+  asset_type: linux
+  category: Scheduled tasks
+  fact: linux.perm.crontab
+  operator: mode_at_most
+  expected: "600"
+  severity: low
+  scope: local
+  impact: Users can see (or alter) scheduled root jobs.
+  attack: Knowledge of root cron jobs reveals scripts that can be hijacked.
+  remediation: Run 'sudo chmod 600 /etc/crontab'.
+  references: {cis: "Job Schedulers - Ensure permissions on /etc/crontab are configured", nist: "AC-3"}
+
+- id: LNX-PRM-007
+  title: No world-writable files in system directories
+  asset_type: linux
+  category: File permissions
+  fact: linux.files.world_writable
+  operator: empty
+  severity: high
+  scope: local
+  impact: Any user can modify system files or binaries.
+  attack: Replacing a binary or config that root later executes leads to privilege escalation.
+  remediation: Remove the world-writable bit ('sudo chmod o-w <file>').
+  references: {cis: "Ensure no world writable files exist", nist: "AC-3, CM-6"}
+
+- id: LNX-NET-001
+  title: A host firewall must be active
+  asset_type: linux
+  category: Network
+  fact: linux.firewall.active
+  operator: equals
+  expected: true
+  severity: high
+  scope: network
+  confidence: 0.85
+  impact: Every listening service is reachable from the network.
+  attack: Attackers reach internal or forgotten services directly.
+  remediation: Enable ufw or firewalld with a default-deny inbound policy.
+  fix_commands: ["sudo ufw default deny incoming", "sudo ufw allow OpenSSH", "sudo ufw enable"]
+  references: {cis: "Host Based Firewall - Ensure a firewall is enabled", nist: "SC-7"}
+
+- id: LNX-NET-002
+  title: Insecure legacy services must not be listening
+  asset_type: linux
+  category: Network
+  fact: linux.net.insecure_services
+  operator: empty
+  severity: high
+  scope: network
+  impact: Clear-text or obsolete services (telnet, FTP, rsh, rpcbind) are exposed.
+  attack: Credentials are sniffed in clear text; old daemons have known exploits.
+  remediation: Stop and disable these services; use SSH/SFTP instead.
+  fix_commands: ["sudo systemctl disable --now <service>"]
+  references: {cis: "Services - Ensure insecure services are not in use", nist: "CM-7"}
+
+- id: LNX-PKG-001
+  title: Insecure legacy server packages must not be installed
+  asset_type: linux
+  category: Packages
+  fact: linux.pkg.insecure_installed
+  operator: empty
+  severity: medium
+  scope: local
+  impact: Insecure daemons can be started at any time.
+  attack: Attackers re-enable installed but unused legacy services.
+  remediation: Remove the packages (e.g. 'sudo apt purge telnetd rsh-server').
+  references: {cis: "Services - Ensure legacy server packages are not installed", nist: "CM-7"}
+
+- id: LNX-FTP-001
+  title: Anonymous FTP must be disabled
+  asset_type: linux
+  category: Network
+  fact: linux.ftp.anonymous_enabled
+  operator: equals
+  expected: false
+  severity: high
+  scope: network
+  impact: Anyone can browse or upload files without credentials.
+  attack: Data theft, or hosting malware on your server.
+  remediation: Set 'anonymous_enable=NO' in vsftpd.conf and restart vsftpd.
+  references: {cis: "Services - FTP server configuration", nist: "AC-14, CM-7"}
+
+- id: LNX-PWD-001
+  title: Password maximum age must be 365 days or less
+  asset_type: linux
+  category: Password policy
+  fact: linux.pass.max_days
+  operator: lte
+  expected: 365
+  severity: low
+  scope: local
+  confidence: 0.9
+  impact: Compromised passwords stay valid indefinitely.
+  attack: Old leaked passwords keep working.
+  remediation: Set 'PASS_MAX_DAYS 365' in /etc/login.defs.
+  references: {cis: "Ensure password expiration is 365 days or less", nist: "IA-5(1)"}
+
+- id: LNX-PWD-002
+  title: Minimum password length must be at least 12
+  asset_type: linux
+  category: Password policy
+  fact: linux.pass.min_length
+  operator: gte
+  expected: 12
+  severity: medium
+  scope: local
+  confidence: 0.85
+  impact: Short passwords are allowed.
+  attack: Short passwords are cracked or guessed quickly.
+  remediation: Install libpam-pwquality and set 'minlen = 12' in /etc/security/pwquality.conf.
+  fix_commands: ["sudo apt install libpam-pwquality", "echo 'minlen = 12' | sudo tee -a /etc/security/pwquality.conf"]
+  references: {cis: "Ensure password creation requirements are configured", nist: "IA-5(1)"}
+
+- id: LNX-AUD-001
+  title: The audit daemon (auditd) must be running
+  asset_type: linux
+  category: Logging & auditing
+  fact: linux.audit.auditd_active
+  operator: equals
+  expected: true
+  severity: medium
+  scope: local
+  confidence: 0.9
+  impact: Security-relevant events are not recorded.
+  attack: Intrusions go unnoticed and cannot be investigated afterwards.
+  remediation: Install and enable auditd.
+  fix_commands: ["sudo apt install auditd", "sudo systemctl enable --now auditd"]
+  references: {cis: "Logging and Auditing - Ensure auditd is installed and enabled", nist: "AU-2, AU-12"}
+
+- id: LNX-KRN-001
+  title: Address space layout randomisation (ASLR) must be fully enabled
+  asset_type: linux
+  category: Kernel hardening
+  fact: linux.kernel.randomize_va_space
+  operator: equals
+  expected: 2
+  severity: medium
+  scope: local
+  impact: Memory addresses are predictable.
+  attack: Memory-corruption exploits become far more reliable.
+  remediation: Set 'kernel.randomize_va_space = 2' in /etc/sysctl.d/ and run 'sudo sysctl --system'.
+  references: {cis: "Ensure address space layout randomization (ASLR) is enabled", nist: "SI-16"}
+
+- id: LNX-KRN-002
+  title: IP forwarding must be disabled (unless the host is a router)
+  asset_type: linux
+  category: Kernel hardening
+  fact: linux.kernel.ip_forward
+  operator: equals
+  expected: 0
+  severity: low
+  scope: network
+  confidence: 0.7
+  impact: The host can route traffic between networks.
+  attack: A compromised host is used to pivot into other network segments.
+  remediation: Set 'net.ipv4.ip_forward = 0' (skip on Docker hosts or routers that need forwarding).
+  references: {cis: "Network Parameters - Ensure IP forwarding is disabled", nist: "SC-7"}

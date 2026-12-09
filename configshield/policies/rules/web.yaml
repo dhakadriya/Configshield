@@ -1,0 +1,231 @@
+# ConfigShield website policy pack.
+# Each rule tests one normalised fact produced by the web collector.
+- id: WEB-TLS-001
+  title: Website must be served over HTTPS
+  asset_type: web
+  category: Transport security
+  fact: web.https_enabled
+  operator: equals
+  expected: true
+  severity: critical
+  scope: network
+  impact: All traffic, including logins and session cookies, travels in plain text.
+  attack: An attacker on the same network (public Wi-Fi, ISP, proxy) reads or alters pages and steals credentials.
+  remediation: Install a TLS certificate (for example from Let's Encrypt) and serve the site on port 443.
+  fix_commands: ["sudo certbot --nginx -d <your-domain>"]
+  references: {nist: "SC-8, SC-13", owasp: "ASVS V9.1"}
+
+- id: WEB-TLS-002
+  title: Plain HTTP must redirect to HTTPS
+  asset_type: web
+  category: Transport security
+  fact: web.http_to_https
+  operator: in
+  expected: [redirect, no_http]
+  severity: high
+  scope: network
+  impact: Visitors who type the address without https:// get an unencrypted page.
+  attack: SSL stripping - an attacker keeps the victim on HTTP and intercepts everything.
+  remediation: Return a 301 redirect from port 80 to the HTTPS address.
+  fix_commands: ["nginx: server { listen 80; return 301 https://$host$request_uri; }"]
+  references: {nist: "SC-8", owasp: "ASVS V9.1.1"}
+
+- id: WEB-TLS-003
+  title: Legacy TLS 1.0 / 1.1 must be disabled
+  asset_type: web
+  category: Transport security
+  fact: web.tls.legacy_accepted
+  operator: equals
+  expected: false
+  severity: high
+  scope: network
+  confidence: 0.9
+  impact: Deprecated protocols with known weaknesses remain available to clients.
+  attack: Downgrade attacks force old protocol versions with weak ciphers (BEAST, POODLE-style attacks).
+  remediation: Allow only TLS 1.2 and TLS 1.3 in the web server configuration.
+  fix_commands: ["nginx: ssl_protocols TLSv1.2 TLSv1.3;", "apache: SSLProtocol -all +TLSv1.2 +TLSv1.3"]
+  references: {nist: "SC-8, SC-13", owasp: "ASVS V9.1.3"}
+
+- id: WEB-TLS-004
+  title: TLS certificate must be valid and trusted
+  asset_type: web
+  category: Certificates
+  fact: web.cert.valid
+  operator: equals
+  expected: true
+  severity: high
+  scope: network
+  impact: Browsers show security warnings and users learn to click through them.
+  attack: Users who ignore certificate warnings can be sent to an attacker's impostor server.
+  remediation: Use a certificate from a trusted CA that matches the hostname and includes the full chain.
+  references: {nist: "SC-17, SC-23", owasp: "ASVS V9.1.2"}
+
+- id: WEB-TLS-005
+  title: TLS certificate must not expire within 30 days
+  asset_type: web
+  category: Certificates
+  fact: web.cert.days_left
+  operator: gte
+  expected: 30
+  severity: medium
+  scope: network
+  impact: An expired certificate takes the site offline for most users.
+  attack: Outages and warning fatigue; users may accept a forged certificate during the outage.
+  remediation: Renew the certificate and automate renewal (for example a certbot timer).
+  fix_commands: ["sudo certbot renew --dry-run"]
+  references: {nist: "SC-17"}
+
+- id: WEB-HDR-001
+  title: Strict-Transport-Security (HSTS) header must be set
+  asset_type: web
+  category: Security headers
+  fact: web.hsts_max_age
+  operator: gte
+  expected: 15552000
+  severity: medium
+  scope: network
+  impact: Browsers may still try plain HTTP on the next visit.
+  attack: SSL stripping on the first plain-HTTP request of a visit.
+  remediation: "Send 'Strict-Transport-Security: max-age=31536000; includeSubDomains' on HTTPS responses."
+  fix_commands: ["nginx: add_header Strict-Transport-Security \"max-age=31536000; includeSubDomains\" always;"]
+  references: {nist: "SC-8", owasp: "Secure Headers Project"}
+
+- id: WEB-HDR-002
+  title: Content-Security-Policy header must be set
+  asset_type: web
+  category: Security headers
+  fact: web.header.content-security-policy
+  operator: present
+  severity: medium
+  scope: network
+  impact: The browser loads scripts from anywhere, so XSS bugs are easier to exploit.
+  attack: Injected script tags load attacker JavaScript that steals sessions or data.
+  remediation: Define a Content-Security-Policy that allows only your own script and style sources.
+  fix_commands: ["nginx: add_header Content-Security-Policy \"default-src 'self'\" always;"]
+  references: {nist: "SI-10", owasp: "ASVS V14.4.3"}
+
+- id: WEB-HDR-003
+  title: Clickjacking protection must be enabled
+  asset_type: web
+  category: Security headers
+  fact: web.clickjacking_protected
+  operator: equals
+  expected: true
+  severity: medium
+  scope: network
+  impact: Other sites can embed your pages in invisible frames.
+  attack: Clickjacking tricks a logged-in user into clicking hidden buttons (for example 'delete account').
+  remediation: "Send 'X-Frame-Options: DENY' or a CSP 'frame-ancestors' directive."
+  fix_commands: ["nginx: add_header X-Frame-Options DENY always;"]
+  references: {nist: "SC-18", owasp: "ASVS V14.4.7"}
+
+- id: WEB-HDR-004
+  title: X-Content-Type-Options must be 'nosniff'
+  asset_type: web
+  category: Security headers
+  fact: web.header.x-content-type-options
+  operator: equals
+  expected: nosniff
+  severity: low
+  scope: network
+  impact: Browsers may guess content types and execute uploaded files as scripts.
+  attack: MIME-sniffing turns an uploaded text or image file into executable script.
+  remediation: "Send 'X-Content-Type-Options: nosniff'."
+  fix_commands: ["nginx: add_header X-Content-Type-Options nosniff always;"]
+  references: {owasp: "ASVS V14.4.4"}
+
+- id: WEB-HDR-005
+  title: Referrer-Policy header must be set
+  asset_type: web
+  category: Security headers
+  fact: web.header.referrer-policy
+  operator: present
+  severity: low
+  scope: network
+  impact: Full URLs, which may contain tokens, leak to third-party sites.
+  attack: Sensitive query parameters are captured from the Referer header by external sites.
+  remediation: "Send 'Referrer-Policy: strict-origin-when-cross-origin' (or stricter)."
+  references: {owasp: "ASVS V14.4.6"}
+
+- id: WEB-HDR-006
+  title: Permissions-Policy header should restrict browser features
+  asset_type: web
+  category: Security headers
+  fact: web.header.permissions-policy
+  operator: present
+  severity: low
+  scope: network
+  confidence: 0.8
+  impact: Embedded content may request camera, microphone or location access.
+  attack: Malicious third-party scripts abuse powerful browser APIs.
+  remediation: "Send e.g. 'Permissions-Policy: camera=(), microphone=(), geolocation=()'."
+  references: {owasp: "Secure Headers Project"}
+
+- id: WEB-INF-001
+  title: Server header must not disclose version numbers
+  asset_type: web
+  category: Information disclosure
+  fact: web.server_version_disclosed
+  operator: equals
+  expected: false
+  severity: low
+  scope: network
+  impact: Attackers learn exact software versions without effort.
+  attack: Version-specific exploits are matched automatically against the banner.
+  remediation: Hide version details (nginx 'server_tokens off;', Apache 'ServerTokens Prod').
+  fix_commands: ["nginx: server_tokens off;", "apache: ServerTokens Prod / ServerSignature Off"]
+  references: {nist: "SI-11, CM-7"}
+
+- id: WEB-INF-002
+  title: X-Powered-By header must not be sent
+  asset_type: web
+  category: Information disclosure
+  fact: web.x_powered_by
+  operator: absent
+  severity: low
+  scope: network
+  impact: Reveals the application framework and often its version.
+  attack: Helps attackers pick framework-specific exploits.
+  remediation: Remove the header (PHP 'expose_php = Off', Express 'app.disable("x-powered-by")').
+  references: {nist: "SI-11"}
+
+- id: WEB-INF-003
+  title: Sensitive files must not be publicly accessible
+  asset_type: web
+  category: Information disclosure
+  fact: web.exposed_files
+  operator: empty
+  severity: critical
+  scope: network
+  impact: Source code, secrets or server internals are downloadable by anyone.
+  attack: Downloading /.git or /.env reveals source code, passwords and API keys.
+  remediation: Remove these files from the web root or deny access to them in the server configuration.
+  fix_commands: ["nginx: location ~ /\\.(git|env) { deny all; }"]
+  references: {nist: "AC-3, CM-7", owasp: "ASVS V14.3"}
+
+- id: WEB-CKE-001
+  title: Cookies must use Secure and HttpOnly flags
+  asset_type: web
+  category: Session security
+  fact: web.cookies.insecure
+  operator: empty
+  severity: medium
+  scope: network
+  impact: Session cookies can be sent over HTTP or read by JavaScript.
+  attack: XSS or network interception steals the session cookie and hijacks the account.
+  remediation: Set the Secure and HttpOnly attributes on every session cookie.
+  references: {nist: "SC-23", owasp: "ASVS V3.4.1, V3.4.2"}
+
+- id: WEB-CKE-002
+  title: Cookies should set the SameSite attribute
+  asset_type: web
+  category: Session security
+  fact: web.cookies.no_samesite
+  operator: empty
+  severity: low
+  scope: network
+  confidence: 0.9
+  impact: Cookies are attached to cross-site requests.
+  attack: Cross-site request forgery (CSRF) performs actions as the logged-in user.
+  remediation: Set 'SameSite=Lax' (or 'Strict') on cookies.
+  references: {owasp: "ASVS V3.4.3"}

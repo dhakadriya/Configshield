@@ -1,0 +1,495 @@
+{
+  "web-vulnerable": {
+    "checks": 16,
+    "tp": 15,
+    "fp": 0,
+    "fn": 0,
+    "tn": 1,
+    "unable": 0,
+    "mismatches": [],
+    "median_seconds": 0.198
+  },
+  "web-plain": {
+    "checks": 16,
+    "tp": 13,
+    "fp": 0,
+    "fn": 0,
+    "tn": 0,
+    "unable": 3,
+    "mismatches": [],
+    "median_seconds": 0.069
+  },
+  "web-hardened": {
+    "checks": 16,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 16,
+    "unable": 0,
+    "mismatches": [],
+    "median_seconds": 0.234
+  },
+  "linux-vulnerable": {
+    "checks": 25,
+    "tp": 25,
+    "fp": 0,
+    "fn": 0,
+    "tn": 0,
+    "unable": 0,
+    "mismatches": [],
+    "median_seconds": 0.001
+  },
+  "linux-hardened": {
+    "checks": 25,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 25,
+    "unable": 0,
+    "mismatches": [],
+    "median_seconds": 0.0
+  },
+  "total": {
+    "tp": 53,
+    "fp": 0,
+    "fn": 0,
+    "tn": 42,
+    "unable": 3,
+    "precision": 1.0,
+    "recall": 1.0,
+    "checks": 98,
+    "rules": 41,
+    "rules_seen_fail_and_pass": 41
+  },
+  "coverage": {
+    "WEB-TLS-001": {
+      "title": "Website must be served over HTTPS",
+      "fail": [
+        "web-plain"
+      ],
+      "pass": [
+        "web-vulnerable",
+        "web-hardened"
+      ],
+      "unable": []
+    },
+    "WEB-TLS-002": {
+      "title": "Plain HTTP must redirect to HTTPS",
+      "fail": [
+        "web-vulnerable",
+        "web-plain"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": []
+    },
+    "WEB-TLS-003": {
+      "title": "Legacy TLS 1.0 / 1.1 must be disabled",
+      "fail": [
+        "web-vulnerable"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": [
+        "web-plain"
+      ]
+    },
+    "WEB-TLS-004": {
+      "title": "TLS certificate must be valid and trusted",
+      "fail": [
+        "web-vulnerable"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": [
+        "web-plain"
+      ]
+    },
+    "WEB-TLS-005": {
+      "title": "TLS certificate must not expire within 30 days",
+      "fail": [
+        "web-vulnerable"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": [
+        "web-plain"
+      ]
+    },
+    "WEB-HDR-001": {
+      "title": "Strict-Transport-Security (HSTS) header must be set",
+      "fail": [
+        "web-vulnerable",
+        "web-plain"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": []
+    },
+    "WEB-HDR-002": {
+      "title": "Content-Security-Policy header must be set",
+      "fail": [
+        "web-vulnerable",
+        "web-plain"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": []
+    },
+    "WEB-HDR-003": {
+      "title": "Clickjacking protection must be enabled",
+      "fail": [
+        "web-vulnerable",
+        "web-plain"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": []
+    },
+    "WEB-HDR-004": {
+      "title": "X-Content-Type-Options must be 'nosniff'",
+      "fail": [
+        "web-vulnerable",
+        "web-plain"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": []
+    },
+    "WEB-HDR-005": {
+      "title": "Referrer-Policy header must be set",
+      "fail": [
+        "web-vulnerable",
+        "web-plain"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": []
+    },
+    "WEB-HDR-006": {
+      "title": "Permissions-Policy header should restrict browser features",
+      "fail": [
+        "web-vulnerable",
+        "web-plain"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": []
+    },
+    "WEB-INF-001": {
+      "title": "Server header must not disclose version numbers",
+      "fail": [
+        "web-vulnerable",
+        "web-plain"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": []
+    },
+    "WEB-INF-002": {
+      "title": "X-Powered-By header must not be sent",
+      "fail": [
+        "web-vulnerable",
+        "web-plain"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": []
+    },
+    "WEB-INF-003": {
+      "title": "Sensitive files must not be publicly accessible",
+      "fail": [
+        "web-vulnerable",
+        "web-plain"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": []
+    },
+    "WEB-CKE-001": {
+      "title": "Cookies must use Secure and HttpOnly flags",
+      "fail": [
+        "web-vulnerable",
+        "web-plain"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": []
+    },
+    "WEB-CKE-002": {
+      "title": "Cookies should set the SameSite attribute",
+      "fail": [
+        "web-vulnerable",
+        "web-plain"
+      ],
+      "pass": [
+        "web-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-SSH-001": {
+      "title": "SSH root login must be disabled",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-SSH-002": {
+      "title": "SSH password authentication should be disabled",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-SSH-003": {
+      "title": "SSH must not permit empty passwords",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-SSH-004": {
+      "title": "SSH MaxAuthTries must be 4 or less",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-SSH-005": {
+      "title": "SSH X11 forwarding must be disabled",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-SSH-006": {
+      "title": "SSH host-based authentication must be disabled",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-USR-001": {
+      "title": "Only root may have UID 0",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-USR-002": {
+      "title": "No account may have an empty password",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-SUD-001": {
+      "title": "sudo must not grant passwordless full root access",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-PRM-001": {
+      "title": "/etc/passwd permissions must be 644 or stricter",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-PRM-002": {
+      "title": "/etc/shadow permissions must be 640 or stricter",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-PRM-003": {
+      "title": "/etc/group permissions must be 644 or stricter",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-PRM-004": {
+      "title": "/etc/gshadow permissions must be 640 or stricter",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-PRM-005": {
+      "title": "sshd_config permissions must be 600 or stricter",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-PRM-006": {
+      "title": "/etc/crontab permissions must be 600 or stricter",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-PRM-007": {
+      "title": "No world-writable files in system directories",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-NET-001": {
+      "title": "A host firewall must be active",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-NET-002": {
+      "title": "Insecure legacy services must not be listening",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-PKG-001": {
+      "title": "Insecure legacy server packages must not be installed",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-FTP-001": {
+      "title": "Anonymous FTP must be disabled",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-PWD-001": {
+      "title": "Password maximum age must be 365 days or less",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-PWD-002": {
+      "title": "Minimum password length must be at least 12",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-AUD-001": {
+      "title": "The audit daemon (auditd) must be running",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-KRN-001": {
+      "title": "Address space layout randomisation (ASLR) must be fully enabled",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    },
+    "LNX-KRN-002": {
+      "title": "IP forwarding must be disabled (unless the host is a router)",
+      "fail": [
+        "linux-vulnerable"
+      ],
+      "pass": [
+        "linux-hardened"
+      ],
+      "unable": []
+    }
+  }
+}

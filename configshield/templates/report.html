@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ConfigShield Assessment Report</title>
+<style>
+  @page { size: a4 portrait; margin: 1.6cm 1.4cm; }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; color: #0f172a; line-height: 1.4; }
+  h1 { font-size: 22pt; color: #1e3a8a; margin: 0 0 2px 0; }
+  h2 { font-size: 14pt; color: #1e3a8a; margin: 18px 0 6px 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; }
+  h3 { font-size: 11pt; margin: 12px 0 4px 0; }
+  .muted { color: #475569; }
+  table { width: 100%; margin: 6px 0 10px 0; }
+  th { background: #1e3a8a; color: #fff; text-align: left; padding: 5px 6px; font-size: 9pt; }
+  td { border-bottom: 1px solid #e2e8f0; padding: 5px 6px; vertical-align: top; font-size: 9pt; }
+  .kpi td { border: 1px solid #cbd5e1; text-align: center; padding: 8px; }
+  .kpi .n { font-size: 18pt; font-weight: bold; color: #1e3a8a; }
+  .sev { font-weight: bold; text-transform: uppercase; font-size: 8pt; }
+  .critical { color: #991b1b; } .high { color: #c2410c; } .medium { color: #a16207; } .low { color: #1d4ed8; }
+  .pass { color: #047857; font-weight: bold; } .fail { color: #b91c1c; font-weight: bold; } .unable { color: #64748b; font-weight: bold; }
+  .open { color: #b91c1c; font-weight: bold; } .verified { color: #047857; font-weight: bold; }
+  .worsened { color: #b91c1c; font-weight: bold; } .improved { color: #047857; font-weight: bold; }
+  pre { background: #f1f5f9; padding: 6px; font-size: 7.5pt; white-space: pre-wrap; font-family: Courier, monospace; }
+  code { font-family: Courier, monospace; font-size: 8.5pt; }
+  .finding { border: 1px solid #cbd5e1; padding: 8px 10px; margin: 8px 0; }
+  .brk { page-break-before: always; }
+</style>
+</head>
+<body>
+<h1>ConfigShield Assessment Report</h1>
+<div class="muted">Generated {{ generated_at }} &middot; ConfigShield v{{ version }} &middot; Evidence-driven configuration risk &amp; drift assessment</div>
+<p class="muted"><i>Evidence-driven: every result is backed by proof collected from the target - the command or request that was run, what it returned, the value found and the value expected.</i></p>
+
+{% for r in reports %}
+{% if not loop.first %}<div class="brk"></div>{% endif %}
+<h2>Asset: {{ r.asset.name }}</h2>
+<table>
+  <tr><td width="22%"><b>Target</b></td><td>{{ r.asset.target }}</td><td width="18%"><b>Type</b></td><td>{{ r.asset.type }}</td></tr>
+  <tr><td><b>Importance</b></td><td>{{ r.asset.importance }}</td><td><b>Exposure</b></td><td>{{ r.asset.exposure }}</td></tr>
+  <tr><td><b>Last full scan</b></td><td colspan="3">{% if r.scan %}#{{ r.scan.id }} at {{ r.scan.started_at[:16] }}{% else %}never scanned{% endif %}</td></tr>
+</table>
+
+{% if r.scan %}
+<table class="kpi"><tr>
+  <td><div class="n">{{ r.posture }}%</div>checks passed</td>
+  <td><div class="n">{{ r.open_findings }}</div>open findings</td>
+  <td><div class="n">{{ r.verified_findings }}</div>verified fixes</td>
+  <td><div class="n {{ r.scan.risk_level }}">{{ r.scan.risk_score }}</div>highest risk ({{ r.scan.risk_level }})</td>
+  <td><div class="n">{{ r.scan.unable }}</div>unable to assess</td>
+</tr></table>
+<div class="muted">Open findings by severity: critical {{ r.by_severity.critical }}, high {{ r.by_severity.high }}, medium {{ r.by_severity.medium }}, low {{ r.by_severity.low }}.
+Risk = 0.40 &times; severity + 0.25 &times; exposure + 0.20 &times; asset importance + 0.15 &times; evidence confidence.</div>
+
+<h2>Findings</h2>
+{% for f in r.findings if f.status in ('open', 'acknowledged') %}
+<div class="finding">
+  <h3><span class="sev {{ f.severity }}">{{ f.severity }}</span> &nbsp; #{{ f.id }} {{ f.title }}{% if f.status == 'acknowledged' %} <span class="muted">(acknowledged)</span>{% endif %}</h3>
+  <table>
+    <tr><td width="22%"><b>Rule</b></td><td>{{ f.rule_id }}</td><td width="18%"><b>Risk</b></td><td><span class="{{ f.risk_level }}">{{ f.risk_score }} ({{ f.risk_level }})</span></td></tr>
+    <tr><td><b>Observed</b></td><td class="fail">{{ f.observed }}</td><td><b>Expected</b></td><td>{{ f.expected }}</td></tr>
+    <tr><td><b>References</b></td><td colspan="3">{% for k, v in f.references.items() %}{{ k|upper }}: {{ v }}{% if not loop.last %} &middot; {% endif %}{% endfor %}</td></tr>
+    <tr><td><b>Remediation</b></td><td colspan="3">{{ f.remediation }}{% for c in f.fix_commands %}<br><code>{{ c }}</code>{% endfor %}</td></tr>
+  </table>
+  {% if f.evidence_excerpt %}<div class="muted">Evidence / proof ({{ f.evidence_source }}):</div><pre>{{ f.evidence_excerpt[:900] }}</pre>{% endif %}
+  {% if f.events %}<div class="muted">Tracking: {% for e in f.events %}{{ e.at }} {{ e.event }}{% if not loop.last %} &middot; {% endif %}{% endfor %}{% if f.reopened_count %} &middot; reopened {{ f.reopened_count }}x{% endif %}</div>{% endif %}
+</div>
+{% else %}<p>No open findings.</p>{% endfor %}
+
+{% set dec = r.findings | selectattr('status', 'in', ['accepted_risk', 'false_positive']) | list %}
+{% if dec %}
+<h2>Decided by the administrator</h2>
+<table><tr><th>ID</th><th>Rule</th><th>Title</th><th>Decision</th><th>Note</th></tr>
+{% for f in dec %}<tr><td>#{{ f.id }}</td><td>{{ f.rule_id }}</td><td>{{ f.title }}</td><td>{{ f.status|replace('_', ' ') }}</td><td>{{ f.status_note or '' }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% set ver = r.findings | selectattr('status', 'equalto', 'verified') | list %}
+{% if ver %}
+<h2>Verified remediations</h2>
+<table><tr><th>ID</th><th>Rule</th><th>Title</th><th>Verified at</th></tr>
+{% for f in ver %}<tr><td>#{{ f.id }}</td><td>{{ f.rule_id }}</td><td>{{ f.title }}</td><td class="verified">{{ f.verified_at }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
+<h2>Configuration drift</h2>
+{% if r.drift %}
+<div class="muted">Scan #{{ r.drift.from_scan }} to #{{ r.drift.to_scan }}: {{ r.drift.worsened }} check(s) worsened, {{ r.drift.improved }} improved, {{ r.drift.fact_changes|length }} setting(s) changed.</div>
+{% if r.drift.fact_changes %}
+<table><tr><th>Setting</th><th>Change</th><th>Before</th><th>After</th><th>Effect</th></tr>
+{% for c in r.drift.fact_changes %}<tr><td><code>{{ c.fact }}</code></td><td>{{ c.change }}</td><td>{{ c.before }}</td><td>{{ c.after }}</td><td class="{{ c.effect }}">{{ c.effect }}</td></tr>{% endfor %}
+</table>{% endif %}
+{% else %}<p class="muted">At least two full scans are needed to show drift.</p>{% endif %}
+
+<h2>All checks (scan #{{ r.scan.id }})</h2>
+<table><tr><th>Rule</th><th>Check</th><th>Severity</th><th>Result</th><th>Observed</th><th>Compliance mapping</th></tr>
+{% for c in r.results %}
+<tr><td>{{ c.rule_id }}</td><td>{{ c.title }}</td><td class="sev {{ c.severity }}">{{ c.severity }}</td>
+<td class="{{ c.status }}">{{ c.status|upper }}</td><td>{{ c.observed[:80] }}{% if c.status == 'unable' %}<br><span class="muted">{{ c.message }}</span>{% endif %}</td>
+<td>{% for k, v in c.references.items() %}{{ k|upper }}: {{ v }}<br>{% endfor %}</td></tr>
+{% endfor %}
+</table>
+<p class="muted">Compliance mappings give context for audits; they do not certify compliance with CIS or NIST.</p>
+{% endif %}
+{% endfor %}
+</body>
+</html>

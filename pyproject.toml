@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "configshield"
+version = "0.1.0"
+description = "Evidence-driven infrastructure configuration risk & drift management platform"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Riya Dhakad" }, { name = "Kshitij Chitranshi" }]
+license = { text = "MIT" }
+dependencies = [
+  "typer>=0.12",
+  "rich>=13",
+  "SQLAlchemy>=2.0",
+  "PyYAML>=6",
+  "requests>=2.31",
+  "paramiko>=3.4",
+  "cryptography>=42",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "PyJWT>=2.8",
+  "Jinja2>=3.1",
+  "xhtml2pdf>=0.2.15",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+configshield = "configshield.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["configshield*"]
+
+[tool.setuptools.package-data]
+configshield = ["policies/rules/*.yaml", "templates/*.html", "dashboard/static/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
